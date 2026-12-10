@@ -18,9 +18,9 @@ A Paper/Folia plugin that teleports the player to the random location.
 
 ## Build from source
 
-You need to prepare Java 25 and Maven.
+You need to prepare Java 25.
 
-Run `mvn package` and the plugin jar will be generated under `target` directory
+Run `./gradlew build` and the plugin jar will be generated under the `build/libs` directory
 
 ## License
 

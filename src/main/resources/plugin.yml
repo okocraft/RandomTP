@@ -1,6 +1,6 @@
 name: RandomTP
 main: net.okocraft.randomtp.RandomTPPlugin
-version: ${project.version}
+version: ${projectVersion}
 folia-supported: true
 api-version: 1.19
 commands:

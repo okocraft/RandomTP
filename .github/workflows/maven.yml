@@ -3,7 +3,7 @@ on: [ push, pull_request ]
 
 jobs:
   build-java-25:
-    uses: okocraft/workflows/.github/workflows/maven.yml@v1
+    uses: okocraft/workflows/.github/workflows/gradle.yml@v1
     with:
       java-version: '25'
       package-name: RandomTP-Build-${{ github.run_number }}
