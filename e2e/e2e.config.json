@@ -1,0 +1,7 @@
+{
+  "paperE2e": "0.6.0",
+  "dependencies": ["luckperms"],
+  "minecraft": {
+    "fromCatalog": "../gradle/libs.versions.toml#paper"
+  }
+}

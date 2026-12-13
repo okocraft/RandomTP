@@ -1,5 +1,10 @@
 name: Java CI
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ 'e2e/**', 'TESTING.md' ]
+  pull_request:
+    paths-ignore: [ 'e2e/**', 'TESTING.md' ]
 
 jobs:
   build-java-25:
