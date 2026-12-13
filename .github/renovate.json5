@@ -3,6 +3,7 @@
   "extends": [
     'github>okocraft/renovate-config//github-actions/renovate.json5',
     'github>okocraft/renovate-config//java/gradle/renovate.json5',
-    'github>okocraft/renovate-config//java/ignores/papermc/renovate.json5'
+    'github>okocraft/renovate-config//java/ignores/papermc/renovate.json5',
+    'github>okocraft/renovate-config//paper-e2e/renovate.json5'
   ]
 }
