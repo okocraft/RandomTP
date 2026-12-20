@@ -15,7 +15,6 @@ import {
 export default scenario({
   id: "BT-015",
   title: "Two /rtp sent at once start one teleport",
-  skip: "Owner: the one-at-a-time guard is set only after the asynchronous destination search (RandomTPPlugin.java:122,127, CountdownTask constructor), so two /rtp sent back to back both start a countdown and a teleport. Bug, or acceptable?",
   bots: ["Alice"],
   async run(env, t) {
     const alice = env.bot("Alice");

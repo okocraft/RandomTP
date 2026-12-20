@@ -77,15 +77,16 @@ public class RandomTPPlugin extends JavaPlugin {
             }
         }
 
-        if (CountdownTask.isTeleporting(player)) {
-            sender.sendMessage(translatable("randomtp.already-teleporting", RED));
-            return true;
-        }
-
         var nextCleanup = cooldownMap.get(NEXT_CLEANUP_UUID);
 
         if (nextCleanup != null && Duration.between(Instant.now(), nextCleanup).isNegative()) {
             cleanupCooldownMap();
+        }
+
+        // Marked before the asynchronous search, so that a second command sent at once is refused.
+        if (!CountdownTask.tryAcquire(player)) {
+            sender.sendMessage(translatable("randomtp.already-teleporting", RED));
+            return true;
         }
 
         var world = player.getWorld();
@@ -96,6 +97,15 @@ public class RandomTPPlugin extends JavaPlugin {
     }
 
     private void startRandomTeleport(@NotNull Player player, @NotNull World world) {
+        try {
+            searchAndCountdown(player, world);
+        } catch (Throwable e) {
+            CountdownTask.release(player);
+            throw e;
+        }
+    }
+
+    private void searchAndCountdown(@NotNull Player player, @NotNull World world) {
         player.sendMessage(translatable("randomtp.generating-random-location", GRAY));
 
         int maxAttempts = 30;
@@ -115,6 +125,7 @@ public class RandomTPPlugin extends JavaPlugin {
         }
 
         if (safeLocation == null) {
+            CountdownTask.release(player);
             player.sendMessage(translatable("randomtp.safe-location-not-found", RED));
             return;
         }

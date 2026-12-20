@@ -28,8 +28,17 @@ public class CountdownTask implements Runnable, Listener {
 
     private static final Set<UUID> PLAYERS = Collections.synchronizedSet(new HashSet<>());
 
-    public static boolean isTeleporting(@NotNull Player player) {
-        return PLAYERS.contains(player.getUniqueId());
+    /**
+     * Marks the player as teleporting, from the command until the countdown ends or the search fails.
+     *
+     * @return {@code false} if the player was already marked
+     */
+    public static boolean tryAcquire(@NotNull Player player) {
+        return PLAYERS.add(player.getUniqueId());
+    }
+
+    public static void release(@NotNull Player player) {
+        PLAYERS.remove(player.getUniqueId());
     }
 
     private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -42,8 +51,6 @@ public class CountdownTask implements Runnable, Listener {
         this.player = player;
         this.location = location;
         this.remaining = start + 1;
-
-        PLAYERS.add(player.getUniqueId());
     }
 
     @Override
