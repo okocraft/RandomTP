@@ -14,6 +14,7 @@ final class BuiltinTranslations {
     public static @NotNull TranslationStore<MessageFormat> createRegistry() {
         var registry = TranslationStore.messageFormat(Key.key("randomtp", "languages"));
 
+        registry.defaultLocale(Locale.ENGLISH);
         registry.registerAll(Locale.ENGLISH, en());
         registry.registerAll(Locale.JAPAN, jp());
 
