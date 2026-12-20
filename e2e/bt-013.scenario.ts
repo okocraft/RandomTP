@@ -11,7 +11,6 @@ import {
 export default scenario({
   id: "BT-013",
   title: "A client with another language gets English text",
-  skip: "Owner: a client whose language the plugin does not translate (fr_FR here) receives the raw message keys (randomtp.countdown, ...) because no default locale is set on the TranslationStore (BuiltinTranslations.java:17-18). Bug, or are such clients out of scope?",
   bots: [{ username: "Lee", locale: "fr_FR" }],
   async run(env, t) {
     const lee = env.bot("Lee");
