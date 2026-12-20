@@ -21,10 +21,12 @@ final class LocationGenerator {
     );
 
     public static @Nullable Location generateSafeLocation(@NotNull World world, @NotNull Random random) {
-        int worldBorderRadius = ((int) world.getWorldBorder().getSize()) >> 1;
+        var border = world.getWorldBorder();
+        var center = border.getCenter();
+        int worldBorderRadius = ((int) border.getSize()) >> 1;
 
-        int x = (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
-        int z = (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
+        int x = center.getBlockX() + (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
+        int z = center.getBlockZ() + (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
 
         var chunk = world.getChunkAtAsync(x >> 4, z >> 4).thenApply(c -> c.getChunkSnapshot(true, false, false)).join();
 

@@ -43,7 +43,7 @@ export default scenario({
     );
     const value = Number(/data: ([\d.]+)f/.exec(health.join("\n"))?.[1]);
     t.check({
-      key: "centerd-and-unhurt",
+      key: "centered-and-unhurt",
       title: "Alice stands in the middle of the destination block and has taken no wall damage",
       observed: { arrival: at, health },
       expect: {
