@@ -1,0 +1,14 @@
+name: E2E
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    paths: [ 'e2e/**', 'TESTING.md', '.github/workflows/e2e.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: okocraft/workflows/.github/workflows/paper-e2e.yml@v1
