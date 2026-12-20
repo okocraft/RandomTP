@@ -14,8 +14,6 @@ A passing result means:
 - After a teleport a player without `randomtp.bypass-cooldown` waits 300 s (the message shows the seconds); the cooldown is per player and the bypass node (also granted later) lifts it.
 - The messages are English for English clients and Japanese for Japanese clients.
 
-Cases in which the plugin's behaviour is undecided are written with the behaviour considered correct and **skipped**: see "Undecided behaviour (skipped scenarios)". They are reported as `SKIPPED` and do not count.
-
 The randomness is pinned instead of mocked: the plugin derives its range from the world border, so a border of size 2 gives the radius 1 and `Random.nextInt(1)` is always 0, i.e. the destination is always the column `(0, y, 0)`, which a scenario shapes with console `setblock`/`fill`. Larger borders are checked by properties of the destination (inside the range, standing on the top block).
 
 ## Core Behaviors
@@ -280,7 +278,6 @@ The Baseline Smoke Tests are automated in [`e2e/`](e2e), one scenario file per p
 - Players are non-operators and get their permissions from LuckPerms; the only operator is Olga in `BT-002`, as the subject of the "operators" case.
 - The test world is superflat (grass at y=-61, so a player stands at y=-60). The overworld border is set to size 2 (`worldborder set 2`) wherever a deterministic destination is needed: the plugin then always chooses the column `(0, y, 0)`, which the scenario shapes with `setblock`.
 - A bot moves by a `position` packet written straight to the protocol (the harness drops the bots' own movement packets); see `moveBy` in `e2e/support.ts` (a harness gap: a `bot.moveBy` is needed). Bots wait outside the size-2 border, so its damage is switched off.
-- `BT-013` to `BT-018` are skipped scenarios.
 - `/rtp` needs about 5 s after the search (5, 4, 3, 2, 1, then the teleport); every scenario that repeats it gives the bot `randomtp.bypass-cooldown` unless the cooldown is the subject.
 - "Another plugin cancels the teleport" is the helper plugin's `e2ecancel`.
 
@@ -571,9 +568,6 @@ Operation:
 Pass criteria:
 - Lee receives the English texts, not message keys.
 
-Notes:
-Skipped: see "Undecided behaviour".
-
 Covers:
 - CB-011
 - DP-004
@@ -591,9 +585,6 @@ Operation:
 
 Pass criteria:
 - She arrives inside the border: x and z within 10 of 1000.
-
-Notes:
-Skipped: see "Undecided behaviour".
 
 Covers:
 - CB-012
@@ -613,9 +604,6 @@ Operation:
 Pass criteria:
 - Alice is told once that she is already teleporting, and gets one search, one countdown and one arrival.
 
-Notes:
-Skipped: see "Undecided behaviour". A race: the second command must arrive before the asynchronous search has finished.
-
 Covers:
 - CB-008
 
@@ -633,9 +621,6 @@ Operation:
 
 Pass criteria:
 - The third command gets "You are already teleporting." and only one new countdown runs.
-
-Notes:
-Skipped: see "Undecided behaviour".
 
 Covers:
 - CB-006
@@ -655,9 +640,6 @@ Operation:
 Pass criteria:
 - Alice is told no safe location was found, or the countdown starts; she is not left after "Searching...".
 
-Notes:
-Skipped: see "Undecided behaviour".
-
 Covers:
 - CB-012
 
@@ -676,52 +658,8 @@ Pass criteria:
 - She stands at the center of the block (x and z end in .5).
 - She has her full health (no suffocation damage).
 
-Notes:
-Skipped: see "Undecided behaviour".
-
 Covers:
 - CB-014
-
-## Undecided behaviour (skipped scenarios)
-
-These scenarios (BT-013 to BT-018) are written with the behaviour considered correct and skipped (`skip` in the scenario): they are reported as SKIPPED, are not counted, and run with `paper-e2e run --only <id>` or `--include-skipped`. Each fails today, as described. The owner decides: fix the plugin, change the expectation, or delete the scenario and its plan item.
-
-### BT-013: A client with another language gets English text
-
-- Expected: a client whose language is not translated (here `fr_FR`) reads the English text.
-- Observed: it receives the raw keys (`randomtp.generating-random-location`, `randomtp.countdown` x5, `randomtp.teleported`). Run evidence: BT-013 with `--include-skipped`, `lee=["randomtp.generating-random-location","randomtp.countdown",...]`. Cause: `BuiltinTranslations.java:17-18` registers only `Locale.ENGLISH` and `Locale.JAPAN` and sets no default locale on the `TranslationStore`.
-- Why undecided: players with any other client language (de, fr, zh, ko, ...) cannot read any message.
-- Suggested fix: `registry.defaultLocale(Locale.ENGLISH)` (verified on a scratch copy: BT-013 passes). Decision question: is English the intended default? Then un-skip.
-
-### BT-014: The destination is inside a border that is not centered at the origin
-
-- Expected: the player arrives inside the world border.
-- Observed: border size 20 centered at (1000, 1000): arrival at (-3, -60, 9), 1000 blocks outside it (an earlier exploration run killed a non-spectator bot by border damage). `LocationGenerator.java:24-27` uses only `getSize()`.
-- Suggested fix: add `getCenter()` to the picked x and z (verified on a scratch copy: BT-014 passes). Question: are non-origin borders supported?
-
-### BT-015: Two `/rtp` sent at once start one teleport
-
-- Expected: the second command is answered "You are already teleporting."
-- Observed: two searches, two countdowns (doubled messages) and two "Random teleported!". The guard is added in the `CountdownTask` constructor, after the async search (`RandomTPPlugin.java:122,127`). A race: only hit when the second command arrives before the search ends (always, in this flat world).
-- Suggested fix: mark the player as teleporting in `onCommand`, before scheduling the search, and clear it when the search fails.
-
-### BT-016: A cancelled countdown does not release the guard of the next one
-
-- Expected: after a move cancellation and an immediate restart, a further `/rtp` is refused.
-- Observed: the cancelled task's pending tick still runs `PLAYERS.remove(uuid)` (`CountdownTask.java:51`), removing the new countdown's guard; the third `/rtp` 1.2 s later starts a second, interleaved countdown (two arrivals possible).
-- Suggested fix: in the `cancelled` branch of `run()` do not touch the guard (`finishTask()` already removed it when the move cancelled), or key the guard by task instance.
-
-### BT-017: A border smaller than two blocks gives a normal answer
-
-- Expected: a normal answer (no safe location, or a teleport), no exception.
-- Observed: `Random#nextInt(0)` throws `IllegalArgumentException: bound must be positive` in the async task (`LocationGenerator.java:24-27`); the player gets "Searching..." and nothing more. Low severity (border size 1).
-- Suggested fix: `Math.max(1, radius)` (verified on a scratch copy: BT-017 passes). Question: is a border below 2 blocks worth handling?
-
-### BT-018: The player arrives in the middle of a block and not inside a wall
-
-- Expected: arrival at `(x + 0.5, y, z + 0.5)`, a place where the 0.6-wide body fits.
-- Observed: arrival at the integer corner `(0, -60, 0)`; with stone beside the corner the player's health is 19.8 after 2 s (suffocation damage, softened by the Resistance IV the plugin gives). `LocationGenerator.java:39` builds `new Location(world, x, y, z)` and `isLocationSafe` checks only the column `(x, z)`. The rotation is also reset to 0/0.
-- Suggested fix: `new Location(world, x + 0.5, y, z + 0.5)` (verified on a scratch copy: BT-018 passes; optionally check the neighbouring columns too). Question: is the corner intended?
 
 ## Not automated
 
@@ -744,5 +682,4 @@ These scenarios (BT-013 to BT-018) are written with the behaviour considered cor
 Update this file when:
 
 - A Core Behavior is added, removed, or changed.
-- A skipped scenario is decided: remove its skip, change its expectation, or delete the scenario and its plan item.
 - A new regression is discovered, or a baseline test proves unstable or redundant.
