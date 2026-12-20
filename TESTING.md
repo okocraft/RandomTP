@@ -148,7 +148,7 @@ Related code:
 ### CB-012: World border handling
 
 Description:
-The range is taken from the size of the border of the player's world. A border that is not centerd at the origin and a border smaller than 2 blocks are expected to work (the destination inside the border; a normal "not found" message, no exception).
+The range is taken from the size of the border of the player's world. A border that is not centered at the origin and a border smaller than 2 blocks are expected to work (the destination inside the border; a normal "not found" message, no exception).
 
 Importance:
 Players must not be sent outside the border of the world.
@@ -578,13 +578,13 @@ Covers:
 - CB-011
 - DP-004
 
-### BT-014: The destination is inside a border that is not centerd at the origin
+### BT-014: The destination is inside a border that is not centered at the origin
 
 Purpose:
 Verify that the border's center is respected.
 
 Setup:
-1. Border centerd at (1000, 1000) with size 20. Alice (`randomtp.self`, spectator so the border cannot hurt her).
+1. Border centered at (1000, 1000) with size 20. Alice (`randomtp.self`, spectator so the border cannot hurt her).
 
 Operation:
 1. Alice runs `/rtp`.
@@ -693,10 +693,10 @@ These scenarios (BT-013 to BT-018) are written with the behaviour considered cor
 - Why undecided: players with any other client language (de, fr, zh, ko, ...) cannot read any message.
 - Suggested fix: `registry.defaultLocale(Locale.ENGLISH)` (verified on a scratch copy: BT-013 passes). Decision question: is English the intended default? Then un-skip.
 
-### BT-014: The destination is inside a border that is not centerd at the origin
+### BT-014: The destination is inside a border that is not centered at the origin
 
 - Expected: the player arrives inside the world border.
-- Observed: border size 20 centerd at (1000, 1000): arrival at (-3, -60, 9), 1000 blocks outside it (an earlier exploration run killed a non-spectator bot by border damage). `LocationGenerator.java:24-27` uses only `getSize()`.
+- Observed: border size 20 centered at (1000, 1000): arrival at (-3, -60, 9), 1000 blocks outside it (an earlier exploration run killed a non-spectator bot by border damage). `LocationGenerator.java:24-27` uses only `getSize()`.
 - Suggested fix: add `getCenter()` to the picked x and z (verified on a scratch copy: BT-014 passes). Question: are non-origin borders supported?
 
 ### BT-015: Two `/rtp` sent at once start one teleport
