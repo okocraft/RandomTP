@@ -17,7 +17,6 @@ const WALL_DAMAGE_MS = 2_000;
 export default scenario({
   id: "BT-018",
   title: "The player arrives in the middle of a block and not inside a wall",
-  skip: "Owner: the destination is the integer corner (x, y, z) of four blocks (LocationGenerator.java:39), not the block center, and only the column (x, z) is checked, so a solid block next to the corner is inside the player's 0.6-wide body: observed 19.8 health (Resistance IV hides most of it) after arriving. Bug, or intended?",
   bots: ["Alice"],
   async run(env, t) {
     const alice = env.bot("Alice");
@@ -47,6 +46,8 @@ export default scenario({
       title: "Alice stands in the middle of the destination block and has taken no wall damage",
       observed: { arrival: at, health },
       expect: {
+        "she was teleported to the destination column (0, y, 0)":
+          hasArrived(alice) && Math.floor(at.x) === 0 && Math.floor(at.z) === 0,
         "she stands in the middle of the block (x and z end in .5)":
           at.x % 1 === 0.5 && at.z % 1 === 0.5,
         "she has her full health": value === FULL_HEALTH,

@@ -39,7 +39,7 @@ final class LocationGenerator {
                 world.getMinHeight(), world.getMaxHeight()
         );
 
-        return y != Integer.MIN_VALUE ? new Location(world, x, y, z) : null;
+        return y != Integer.MIN_VALUE ? new Location(world, x + 0.5, y, z + 0.5) : null;
     }
 
     private static int createSafeY(@NotNull ChunkSnapshot chunk, boolean isNether, int blockX, int blockZ, int minY, int maxY) {
