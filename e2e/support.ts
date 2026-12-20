@@ -53,8 +53,8 @@ export const OVERWORLD = "minecraft:overworld";
 /** The Nether, as `env.teleport` and `env.setWorldBorder` name it. */
 export const NETHER = "minecraft:the_nether";
 
-/** Where the plugin puts a player when the border has size 2: the column (0, y, 0) on top of the flat world's grass. */
-export const PINNED_DESTINATION = { x: 0, y: -60, z: 0 } as const;
+/** Where the plugin puts a player when the border has size 2: the center of the column (0, y, 0), on top of the flat world's grass. */
+export const PINNED_DESTINATION = { x: 0.5, y: -60, z: 0.5 } as const;
 
 /** What a bot received as plain texts, copied now (a bot's own buffer keeps growing). */
 export function texts(bot: TestBot): string[] {

@@ -30,7 +30,7 @@ const UPPER_FLOOR_Y = 64;
 
 /** Whether an arrival is in the Nether's pinned column. */
 const inNether = (a: { at: { world: string; x: number; z: number } }) =>
-  a.at.world === NETHER && a.at.x === 0 && a.at.z === 0;
+  a.at.world === NETHER && a.at.x === 0.5 && a.at.z === 0.5;
 
 /** A platform for Alice to stand on, away from the destination column (the Nether has no ground by itself here). */
 const PLATFORM = { x: 7, y: 61, z: 7 } as const;

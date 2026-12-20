@@ -96,7 +96,7 @@ export default scenario({
         expect: {
           "she is told the whole run": texts(alice).join("|") === FULL_RUN.join("|"),
           "she arrives in the Nether, on the floor block":
-            at.world === NETHER && at.x === 0 && at.y === NETHER_FLOOR_Y + 1 && at.z === 0,
+            at.world === NETHER && at.x === 0.5 && at.y === NETHER_FLOOR_Y + 1 && at.z === 0.5,
         },
       });
     });

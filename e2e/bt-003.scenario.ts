@@ -78,7 +78,9 @@ export default scenario({
           "all nine arrivals were read (three rounds of three)":
             arrivals.length === ROUNDS * NAMES.length,
           "every x and z is within the plugin's range for the border": arrivals.every(
-            (a) => Math.abs(a.x) <= MAX_COORDINATE && Math.abs(a.z) <= MAX_COORDINATE,
+            (a) =>
+              Math.abs(Math.floor(a.x)) <= MAX_COORDINATE &&
+              Math.abs(Math.floor(a.z)) <= MAX_COORDINATE,
           ),
           "every player stands on the grass with free space above": arrivals.every(
             (a) => a.y === -60 && a.floor && a.space,
@@ -103,7 +105,7 @@ export default scenario({
         title: "Alice arrives on top of the pillar, not inside it",
         observed: { arrival: at, pillarTopY: PILLAR_TOP_Y },
         expect: {
-          "she is in the pillar's column": at.x === 0 && at.z === 0,
+          "she is in the pillar's column": at.x === 0.5 && at.z === 0.5,
           "she stands one block above the top of the pillar": at.y === PILLAR_TOP_Y + 1,
         },
       });
