@@ -7,7 +7,6 @@ const TINY_BORDER_SIZE = 1;
 export default scenario({
   id: "BT-017",
   title: "A border smaller than two blocks gives a normal answer",
-  skip: "Owner: with a border smaller than 2 blocks Random#nextInt(0) throws IllegalArgumentException in the async task (LocationGenerator.java:24-27): the player is told 'Searching...' and then nothing, and the server logs an error. Expected: a normal answer. Bug, or is such a border out of scope?",
   bots: ["Alice"],
   async run(env, t) {
     const alice = env.bot("Alice");

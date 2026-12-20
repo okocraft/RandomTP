@@ -23,7 +23,8 @@ final class LocationGenerator {
     public static @Nullable Location generateSafeLocation(@NotNull World world, @NotNull Random random) {
         var border = world.getWorldBorder();
         var center = border.getCenter();
-        int worldBorderRadius = ((int) border.getSize()) >> 1;
+        // Random#nextInt requires a positive bound; a border below 2 blocks still has its center column.
+        int worldBorderRadius = Math.max(1, ((int) border.getSize()) >> 1);
 
         int x = center.getBlockX() + (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
         int z = center.getBlockZ() + (random.nextBoolean() ? -1 : 1) * random.nextInt(worldBorderRadius);
