@@ -56,8 +56,8 @@ public class CountdownTask implements Runnable, Listener {
     @Override
     public void run() {
         if (cancelled.get()) {
-            PLAYERS.remove(player.getUniqueId());
-            finishTask();
+            // Whoever cancelled has already finished this task and released the player.
+            // The mark may now belong to a countdown the player started since.
             return;
         }
 

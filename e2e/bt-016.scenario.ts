@@ -22,7 +22,6 @@ const STALE_TICK_MS = 1_200;
 export default scenario({
   id: "BT-016",
   title: "A cancelled countdown does not release the guard of the next one",
-  skip: "Owner: after a cancelled countdown the old task's pending tick still runs and removes the player's guard (CountdownTask.java:51), which belongs to the new countdown when the player restarted at once, so a third /rtp starts a second countdown instead of 'already teleporting'. Bug, or acceptable?",
   bots: ["Alice"],
   async run(env, t) {
     const alice = env.bot("Alice");
