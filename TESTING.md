@@ -273,7 +273,7 @@ Related code:
 
 ## Baseline Smoke Tests
 
-The Baseline Smoke Tests are automated in [`e2e/`](e2e), one scenario file per plan item (`OP-000`, `BT-001` to `BT-018`). They run on a real Paper server with bots: build the plugin with `./gradlew build`, then run `paper-e2e run` in `e2e/` (the version of `paper-e2e` is pinned in `e2e/e2e.config.json`), or start the `E2E` workflow. Differences from a manual test:
+The Baseline Smoke Tests are automated in [`e2e/`](e2e), one scenario file per plan item (`OP-000`, `BT-001` to `BT-018`, without `BT-005`, `BT-013` and `BT-017`, which are unit tests). They run on a real Paper server with bots: build the plugin with `./gradlew build`, then run `paper-e2e run` in `e2e/` (the version of `paper-e2e` is pinned in `e2e/e2e.config.json`), or start the `E2E` workflow. Differences from a manual test:
 
 - Players are non-operators and get their permissions from LuckPerms; the only operator is Olga in `BT-002`, as the subject of the "operators" case.
 - The test world is superflat (grass at y=-61, so a player stands at y=-60). The overworld border is set to size 2 (`worldborder set 2`) wherever a deterministic destination is needed: the plugin then always chooses the column `(0, y, 0)`, which the scenario shapes with `setblock`.
@@ -381,26 +381,6 @@ Water, lava and a plant are rejected because the floor is not solid; magma, camp
 
 Covers:
 - CB-003
-- DP-001
-
-### BT-005: In the Nether the lowest safe floor between y=32 and y=99 is used
-
-Purpose:
-Verify the Nether rule, its boundaries and that the border of the player's own world is used.
-
-Setup:
-1. Overworld border untouched (huge); Nether border size 2; the Nether column `(0, y, 0)` loaded and cleared of blocks. Alice (`randomtp.self`, bypass) stands on a platform away from the column.
-
-Operation:
-1. With a single floor at y=105, 99, 30 and 20, Alice runs `/rtp`.
-2. With a single floor at y=31, with one at y=98, with floors at 40 and 64, and with a magma block at 40 and a floor at 64, she runs `/rtp`.
-
-Pass criteria:
-- The four floors outside the scanned heights give "No safe location found".
-- She arrives at y=32, y=99, y=41 (the lower of two safe floors) and y=65 (the unsafe lower floor skipped), in the Nether column. The Nether's own border was used (the overworld's would send her far away).
-
-Covers:
-- CB-004
 - DP-001
 
 ### BT-006: The countdown runs 5 to 1, then the player arrives with message, sound, particle and Resistance
@@ -554,24 +534,6 @@ Covers:
 - CB-011
 - DP-004
 
-### BT-013: A client with another language gets English text
-
-Purpose:
-Verify the fallback for languages that are not translated.
-
-Setup:
-1. Border size 2. Lee (`fr_FR`, granted).
-
-Operation:
-1. Lee runs `/rtp`.
-
-Pass criteria:
-- Lee receives the English texts, not message keys.
-
-Covers:
-- CB-011
-- DP-004
-
 ### BT-014: The destination is inside a border that is not centered at the origin
 
 Purpose:
@@ -626,23 +588,6 @@ Covers:
 - CB-006
 - CB-008
 
-### BT-017: A border smaller than two blocks gives a normal answer
-
-Purpose:
-Verify the smallest borders do not fail with an exception.
-
-Setup:
-1. Border size 1. Alice (`randomtp.self`).
-
-Operation:
-1. Alice runs `/rtp`.
-
-Pass criteria:
-- Alice is told no safe location was found, or the countdown starts; she is not left after "Searching...".
-
-Covers:
-- CB-012
-
 ### BT-018: The player arrives in the middle of a block and not inside a wall
 
 Purpose:
@@ -660,6 +605,16 @@ Pass criteria:
 
 Covers:
 - CB-014
+
+## Verified by unit tests
+
+Behavior that needs no server is covered by the unit tests in `src/test` (`./gradlew test`) and has no scenario in `e2e/`:
+
+- Nether scan (CB-004, formerly `BT-005`): the lowest safe floor between y=31 and y=98 (destination y=32 to 99), floors outside it refused, an unsafe lower floor skipped (`LocationGeneratorTest`).
+- Language fallback (CB-011, formerly `BT-013`): a client language that is not translated reads English (`BuiltinTranslationsTest`).
+- Tiny borders (CB-012, formerly `BT-017`): a border smaller than 2 blocks gives its center column instead of an exception (`LocationGeneratorTest`).
+
+The unit tests also cover the center of the border, the center of the block, unsafe floors and the guard of `CountdownTask`; the scenarios `BT-003`, `BT-004`, `BT-014`, `BT-015` and `BT-016` keep proving them on a real server.
 
 ## Not automated
 
