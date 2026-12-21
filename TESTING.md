@@ -610,7 +610,7 @@ Covers:
 
 Behavior that needs no server is covered by the unit tests in `src/test` (`./gradlew test`) and has no scenario in `e2e/`:
 
-- Nether scan (CB-004, formerly `BT-005`): the lowest safe floor between y=31 and y=98, floors outside it refused, an unsafe lower floor skipped (`LocationGeneratorTest`).
+- Nether scan (CB-004, formerly `BT-005`): the lowest safe floor between y=31 and y=98 (destination y=32 to 99), floors outside it refused, an unsafe lower floor skipped (`LocationGeneratorTest`).
 - Language fallback (CB-011, formerly `BT-013`): a client language that is not translated reads English (`BuiltinTranslationsTest`).
 - Tiny borders (CB-012, formerly `BT-017`): a border smaller than 2 blocks gives its center column instead of an exception (`LocationGeneratorTest`).
 
