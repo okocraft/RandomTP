@@ -43,8 +43,11 @@ public class RandomTPPlugin extends JavaPlugin {
 
     private final Map<UUID, Instant> cooldownMap = new ConcurrentHashMap<>();
 
+    private LocationGenerator.BlockRules blockRules;
+
     @Override
     public void onEnable() {
+        this.blockRules = LocationGenerator.BlockRules.server();
         GlobalTranslator.translator().addSource(translationRegistry);
     }
 
@@ -115,7 +118,7 @@ public class RandomTPPlugin extends JavaPlugin {
         Location safeLocation = null;
 
         while (attempts < maxAttempts) {
-            safeLocation = LocationGenerator.generateSafeLocation(world, random);
+            safeLocation = LocationGenerator.generateSafeLocation(world, random, this.blockRules);
 
             if (safeLocation != null) {
                 break;
