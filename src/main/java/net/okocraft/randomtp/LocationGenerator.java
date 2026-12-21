@@ -13,46 +13,34 @@ import java.util.Set;
 
 final class LocationGenerator {
 
-    /**
-     * What the generator needs to know about a block.
-     * <p>
-     * The server implementation resolves block types through the registry, so it can only be created once the server is running.
-     * Unit tests pass their own rules instead.
-     */
     interface BlockRules {
 
-        /**
-         * Creates the rules backed by the server registry.
-         */
         static @NotNull BlockRules server() {
-            return new ServerBlockRules();
+            // See https://github.com/EssentialsX/Essentials/blob/2.x/Essentials/src/main/java/com/earth2me/essentials/utils/LocationUtil.java#L24-L31
+            var badBlocks = Set.of(
+                    BlockType.LAVA, BlockType.WATER, BlockType.CACTUS, BlockType.CAMPFIRE, BlockType.FIRE, BlockType.MAGMA_BLOCK,
+                    BlockType.SOUL_CAMPFIRE, BlockType.SOUL_FIRE, BlockType.SWEET_BERRY_BUSH, BlockType.WITHER_ROSE,
+                    BlockType.END_PORTAL, BlockType.NETHER_PORTAL
+            );
+
+            return new BlockRules() {
+                @Override
+                public boolean isSafeFloor(@NotNull Material material) {
+                    var type = material.asBlockType();
+                    return type != null && type.isSolid() && !badBlocks.contains(type);
+                }
+
+                @Override
+                public boolean isAir(@NotNull Material material) {
+                    var type = material.asBlockType();
+                    return type != null && type.isAir();
+                }
+            };
         }
 
         boolean isSafeFloor(@NotNull Material material);
 
         boolean isAir(@NotNull Material material);
-    }
-
-    private static final class ServerBlockRules implements BlockRules {
-
-        // See https://github.com/EssentialsX/Essentials/blob/2.x/Essentials/src/main/java/com/earth2me/essentials/utils/LocationUtil.java#L24-L31
-        private final Set<BlockType> badBlocks = Set.of(
-                BlockType.LAVA, BlockType.WATER, BlockType.CACTUS, BlockType.CAMPFIRE, BlockType.FIRE, BlockType.MAGMA_BLOCK,
-                BlockType.SOUL_CAMPFIRE, BlockType.SOUL_FIRE, BlockType.SWEET_BERRY_BUSH, BlockType.WITHER_ROSE,
-                BlockType.END_PORTAL, BlockType.NETHER_PORTAL
-        );
-
-        @Override
-        public boolean isSafeFloor(@NotNull Material material) {
-            var type = material.asBlockType();
-            return type != null && type.isSolid() && !this.badBlocks.contains(type);
-        }
-
-        @Override
-        public boolean isAir(@NotNull Material material) {
-            var type = material.asBlockType();
-            return type != null && type.isAir();
-        }
     }
 
     public static @Nullable Location generateSafeLocation(@NotNull World world, @NotNull Random random, @NotNull BlockRules rules) {
