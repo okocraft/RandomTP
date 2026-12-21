@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   e2e:
-    uses: okocraft/workflows/.github/workflows/paper-e2e.yml@v1
+    uses: okocraft/workflows/.github/workflows/paper-e2e.yml@e31826a8625aec993f49c8dbb8fca133683d5c8d
     with:
-      parallel: "8"
+      parallel: "6"
