@@ -13,4 +13,4 @@ jobs:
   e2e:
     uses: okocraft/workflows/.github/workflows/paper-e2e.yml@v1
     with:
-      parallel: "6"
+      parallel: "8"
