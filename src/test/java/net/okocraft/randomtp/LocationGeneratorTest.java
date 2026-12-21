@@ -13,6 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +28,12 @@ class LocationGeneratorTest {
 
     private static final int MIN_HEIGHT = -64;
     private static final int MAX_HEIGHT = 320;
+
+    // Material#isSolid needs the server registry, so the tests state which blocks they treat as non-solid.
+    // Hazards such as cactus stay "solid" here, which keeps them refused by the generator's own block list.
+    private static final Set<Material> NON_SOLID = Set.of(
+            Material.AIR, Material.SHORT_GRASS, Material.WATER, Material.LAVA, Material.FIRE, Material.SOUL_FIRE
+    );
 
     /** Every column of the world is the same: the blocks of this column, by y. Everything else is air. */
     private static final class Column {
@@ -65,6 +72,10 @@ class LocationGeneratorTest {
         return world;
     }
 
+    private static Location generate(World world, Random random) {
+        return LocationGenerator.generateSafeLocation(world, random, material -> !NON_SOLID.contains(material));
+    }
+
     private static World overworld(double borderSize, double centerX, double centerZ, Column column) {
         return world(World.Environment.NORMAL, borderSize, centerX, centerZ, column);
     }
@@ -76,7 +87,7 @@ class LocationGeneratorTest {
     @Test
     void destinationIsOneBlockAboveTheHighestBlock() {
         var column = flatGround().set(-60, Material.STONE).set(-59, Material.STONE);
-        var location = LocationGenerator.generateSafeLocation(overworld(2, 0, 0, column), new Random());
+        var location = generate(overworld(2, 0, 0, column), new Random());
 
         assertNotNull(location);
         assertEquals(-58, location.getY());
@@ -84,7 +95,7 @@ class LocationGeneratorTest {
 
     @Test
     void destinationIsTheCenterOfTheBlock() {
-        var location = LocationGenerator.generateSafeLocation(overworld(2, 0, 0, flatGround()), new Random());
+        var location = generate(overworld(2, 0, 0, flatGround()), new Random());
 
         assertNotNull(location);
         assertEquals(0.5, location.getX());
@@ -97,7 +108,7 @@ class LocationGeneratorTest {
         var random = new Random(1);
 
         for (int i = 0; i < 200; i++) {
-            var location = LocationGenerator.generateSafeLocation(world, random);
+            var location = generate(world, random);
 
             assertNotNull(location);
             assertTrue(Math.abs(location.getBlockX()) <= 2, "x: " + location.getX());
@@ -111,7 +122,7 @@ class LocationGeneratorTest {
         var random = new Random(2);
 
         for (int i = 0; i < 200; i++) {
-            var location = LocationGenerator.generateSafeLocation(world, random);
+            var location = generate(world, random);
 
             assertNotNull(location);
             assertTrue(Math.abs(location.getX() - 1000) <= 10, "x: " + location.getX());
@@ -121,7 +132,7 @@ class LocationGeneratorTest {
 
     @Test
     void borderSmallerThanTwoBlocksStillGivesTheCenterColumn() {
-        var location = LocationGenerator.generateSafeLocation(overworld(1, 0, 0, flatGround()), new Random());
+        var location = generate(overworld(1, 0, 0, flatGround()), new Random());
 
         assertNotNull(location);
         assertEquals(0.5, location.getX());
@@ -136,21 +147,21 @@ class LocationGeneratorTest {
     void unsafeFloorIsRefused(Material floor) {
         var column = new Column().set(-61, floor);
 
-        assertNull(LocationGenerator.generateSafeLocation(overworld(2, 0, 0, column), new Random()));
+        assertNull(generate(overworld(2, 0, 0, column), new Random()));
     }
 
     @Test
     void groundWithAPlantOnTopIsRefused() {
         var column = flatGround().set(-60, Material.SHORT_GRASS);
 
-        assertNull(LocationGenerator.generateSafeLocation(overworld(2, 0, 0, column), new Random()));
+        assertNull(generate(overworld(2, 0, 0, column), new Random()));
     }
 
     @Test
     void floorAtTheBottomOfTheWorldIsRefused() {
         var column = new Column().set(MIN_HEIGHT - 1, Material.BEDROCK);
 
-        assertNull(LocationGenerator.generateSafeLocation(overworld(2, 0, 0, column), new Random()));
+        assertNull(generate(overworld(2, 0, 0, column), new Random()));
     }
 
     private static World nether(Column column) {
@@ -160,7 +171,7 @@ class LocationGeneratorTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(ints = {31, 40, 64, 98})
     void netherFloorInsideTheScanIsUsed(int floorY) {
-        var location = LocationGenerator.generateSafeLocation(nether(new Column().set(floorY, Material.NETHERRACK)), new Random());
+        var location = generate(nether(new Column().set(floorY, Material.NETHERRACK)), new Random());
 
         assertNotNull(location);
         assertEquals(floorY + 1, location.getY());
@@ -169,7 +180,7 @@ class LocationGeneratorTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(ints = {20, 30, 99, 105})
     void netherFloorOutsideTheScanIsRefused(int floorY) {
-        var location = LocationGenerator.generateSafeLocation(nether(new Column().set(floorY, Material.NETHERRACK)), new Random());
+        var location = generate(nether(new Column().set(floorY, Material.NETHERRACK)), new Random());
 
         assertNull(location);
     }
@@ -177,7 +188,7 @@ class LocationGeneratorTest {
     @Test
     void netherTakesTheLowestSafeFloor() {
         var column = new Column().set(40, Material.NETHERRACK).set(64, Material.NETHERRACK);
-        var location = LocationGenerator.generateSafeLocation(nether(column), new Random());
+        var location = generate(nether(column), new Random());
 
         assertNotNull(location);
         assertEquals(41, location.getY());
@@ -186,7 +197,7 @@ class LocationGeneratorTest {
     @Test
     void netherSkipsAnUnsafeLowerFloor() {
         var column = new Column().set(40, Material.MAGMA_BLOCK).set(64, Material.NETHERRACK);
-        var location = LocationGenerator.generateSafeLocation(nether(column), new Random());
+        var location = generate(nether(column), new Random());
 
         assertNotNull(location);
         assertEquals(65, location.getY());

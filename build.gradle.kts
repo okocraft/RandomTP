@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.paperNms)
+    alias(libs.plugins.paperPlugin)
 }
 
 repositories {
@@ -18,13 +18,6 @@ tests {
 
 dependencies {
     testImplementation(libs.junit.jupiter)
-    testImplementation(libs.slf4j.api)
-    testRuntimeOnly(libs.slf4j.simple)
-}
-
-tasks.test {
-    systemProperty("org.slf4j.simpleLogger.cacheOutputStream", "true")
-    systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
 }
 
 tasks.jar {
