@@ -11,6 +11,15 @@ paperPlugin {
     jarName = "RandomTP"
 }
 
+tests {
+    junit(libs.junit.bom)
+    mockito(libs.mockito)
+}
+
+dependencies {
+    testImplementation(libs.junit.jupiter)
+}
+
 tasks.jar {
     // The plugin jar (the shadow jar) inherits this manifest.
     manifest {
